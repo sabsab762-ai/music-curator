@@ -51,15 +51,18 @@
   .tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
   .tag{font-size:11.5px; color:#c7d3e2; background:#ffffff0d; border:1px solid #ffffff12; padding:4px 8px; border-radius:8px}
   .why{font-size:12.5px; color:#8fd7a7; margin-top:10px; line-height:1.5}
-  .acts{display:flex; gap:7px; margin-top:12px}
+  .acts{display:flex; flex-wrap:wrap; gap:7px; margin-top:12px}
   .acts button{
-    flex:1; border-radius:11px; padding:10px 4px; font-size:12.5px; font-weight:800; cursor:pointer;
-    border:1px solid var(--line); background:#0f141b; color:var(--txt);
+    flex:1 1 calc(50% - 4px); min-width:0; border-radius:11px; padding:10px 4px; font-size:12.5px; font-weight:800;
+    cursor:pointer; border:1px solid var(--line); background:#0f141b; color:var(--txt);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .acts .like{border-color:#1ed76055; color:#7bf0a5}
   .acts .pass{border-color:#ff5d7355; color:#ff9aa8}
+  .acts .sp, .acts .yt, .acts .melon{flex:1 1 calc(33.333% - 5px); font-size:12px; padding:10px 2px}
   .acts .sp{border-color:#1ed76055; color:#8ef0b1}
   .acts .yt{border-color:#ff5d7355; color:#ffb3bd}
+  .acts .melon{border-color:#00cd3c66; color:#a8ffcf}
   .mini{font-size:11.5px; color:var(--sub); text-align:center; margin-top:14px; line-height:1.6}
   .stats{margin-top:16px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:14px}
   .stats h4{margin:0 0 10px; font-size:13px; color:var(--sub)}
@@ -119,7 +122,7 @@
 </main>
 
 <footer>
-  307곡의 큐레이션 데이터에서 곡·아티스트·분위기를 확인해 추천합니다. 스포티파이 로그인 없이도 검색 링크로 바로 열립니다.
+  307곡의 큐레이션 데이터에서 곡·아티스트·분위기를 확인해 추천합니다. 로그인 없이도 스포티파이·유튜브·멜론 검색 링크로 바로 열립니다.
 </footer>
 
 <div class="toast" id="toast"></div>
@@ -260,6 +263,17 @@ function spLink(tr){
 }
 function ytLink(tr){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(tr.t + ' ' + tr.a); }
 
+function melonQuery(tr){
+  return tr.a && tr.a !== '(로컬 파일)' ? tr.t + ' ' + tr.a : tr.t;
+}
+function melonLink(tr){
+  const q = encodeURIComponent(melonQuery(tr));
+  const mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);
+  return mobile
+    ? 'https://m2.melon.com/search/searchResult.htm?s=' + q
+    : 'https://www.melon.com/search/total/index.htm?q=' + q;
+}
+
 function renderCards(list, sit){
   const box = document.getElementById('cards'); box.innerHTML='';
   list.forEach(tr=>{
@@ -284,11 +298,13 @@ function renderCards(list, sit){
         <button class="pass">👎 패스</button>
         <button class="sp">🟢 스포티파이</button>
         <button class="yt">▶ 유튜브</button>
+        <button class="melon">🍈 멜론</button>
       </div>`;
     c.querySelector('.like').onclick = ()=>{ feedback(tr, +1); c.style.opacity=.45; };
     c.querySelector('.pass').onclick = ()=>{ feedback(tr, -1); c.style.opacity=.45; };
     c.querySelector('.sp').onclick = ()=> window.open(spLink(tr), '_blank', 'noopener');
     c.querySelector('.yt').onclick = ()=> window.open(ytLink(tr), '_blank', 'noopener');
+    c.querySelector('.melon').onclick = ()=> window.open(melonLink(tr), '_blank', 'noopener');
     box.appendChild(c);
   });
 }
